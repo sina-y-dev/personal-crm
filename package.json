@@ -1,0 +1,25 @@
+{
+  "name": "personal-crm",
+  "version": "1.0.0",
+  "description": "Personal CRM application",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sina-y-dev/personal-crm.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/sina-y-dev/personal-crm/issues"
+  },
+  "homepage": "https://github.com/sina-y-dev/personal-crm#readme",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0"
+  }
+}
