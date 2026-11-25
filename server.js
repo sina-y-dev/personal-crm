@@ -18,8 +18,13 @@ app.get('/contacts', (req, res) =>{
 
 app.post('/contacts', (req, res) => {
     const result = db.prepare(
-        'INSERT INTO contacts (name, email) VALUES (?, ?)'
-    ).run(req.body.name, req.body.email);
+        'INSERT INTO contacts (name, email, notes, follow_up_date) VALUES (?, ?, ?, ?)'
+    ).run(
+        req.body.name,
+        req.body.email,
+        req.body.notes || null,
+        req.body.follow_up_date || null
+    );
 
     const newContact = db.prepare(
         'SELECT * FROM contacts WHERE id = ?'
@@ -32,8 +37,14 @@ app.put('/contacts/:id', (req, res) => {
     const id = Number(req.params.id);
 
     const result = db.prepare(
-        'UPDATE contacts SET name = ?, email = ? WHERE id = ?'
-    ).run(req.body.name, req.body.email, id);
+        'UPDATE contacts SET name = ?, email = ?, notes = ?, follow_up_date = ? WHERE id = ?'
+    ).run(
+        req.body.name,
+        req.body.email,
+        req.body.notes || null,
+        req.body.follow_up_date || null,
+        id
+    );
 
     if (result.changes === 0) {
         return res.status(404).json({ message: 'Contact not found' });
