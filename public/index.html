@@ -1,0 +1,37 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal CRM</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+	<h1>Personal CRM</h1>
+	<p>Manage your contacts and stay connected.</p>
+
+
+
+<h2>Add a Contact</h2>
+
+<form id="contact-form">
+    <input type="text" id="name" placeholder="Name" required>
+
+    <input type="email" id="email" placeholder="Email" required>
+
+    <textarea id="notes" placeholder="Notes"></textarea>
+
+    <input type="date" id="follow_up_date">
+
+    <button type="submit">Add Contact</button>
+</form>
+
+<h2>My Contacts</h2>
+
+<div id="contacts-list">
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

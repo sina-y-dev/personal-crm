@@ -8,12 +8,26 @@ const PORT = 3000;
 
 
 app.use(express.json());
+app.use(express.static('public'));
 
 app.get('/contacts', (req, res) =>{
 
 	const contacts = db.prepare('SELECT * FROM contacts').all();
 
 	res.json(contacts);
+});
+app.get('/contacts/:id', (req, res) => {
+    const id = Number(req.params.id);
+
+    const contact = db.prepare(
+        'SELECT * FROM contacts WHERE id = ?'
+    ).get(id);
+
+    if (!contact) {
+        return res.status(404).json({ message: 'Contact not found' });
+    }
+
+    res.json(contact);
 });
 
 app.post('/contacts', (req, res) => {
