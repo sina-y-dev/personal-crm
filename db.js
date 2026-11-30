@@ -1,23 +1,19 @@
-const Database = require('better-sqlite3');
+const fs = require('fs');
 
-const db = new Database('crm.db');
+const FILE = './contacts.json';
 
-db.exec(`
-    CREATE TABLE IF NOT EXISTS contacts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL
-    )
-`);
-
-const columns = db.prepare('PRAGMA table_info(contacts)').all();
-
-if (!columns.some(column => column.name === 'notes')) {
-    db.exec('ALTER TABLE contacts ADD COLUMN notes TEXT');
+// Read contacts from JSON file
+function getContacts() {
+    const data = fs.readFileSync(FILE, 'utf8');
+    return JSON.parse(data);
 }
 
-if (!columns.some(column => column.name === 'follow_up_date')) {
-    db.exec('ALTER TABLE contacts ADD COLUMN follow_up_date TEXT');
+// Save contacts to JSON file
+function saveContacts(contacts) {
+    fs.writeFileSync(FILE, JSON.stringify(contacts, null, 2));
 }
 
-module.exports = db;
+module.exports = {
+    getContacts,
+    saveContacts
+};

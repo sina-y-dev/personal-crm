@@ -1,3 +1,4 @@
+
 const express = require('express');
 
 const db = require('./db');
@@ -6,22 +7,23 @@ const app = express();
 
 const PORT = 3000;
 
-
 app.use(express.json());
 app.use(express.static('public'));
 
-app.get('/contacts', (req, res) =>{
+// Get all contacts
+app.get('/contacts', (req, res) => {
+    const contacts = db.getContacts();
 
-	const contacts = db.prepare('SELECT * FROM contacts').all();
-
-	res.json(contacts);
+    res.json(contacts);
 });
+
+// Get one contact by ID
 app.get('/contacts/:id', (req, res) => {
     const id = Number(req.params.id);
 
-    const contact = db.prepare(
-        'SELECT * FROM contacts WHERE id = ?'
-    ).get(id);
+    const contacts = db.getContacts();
+
+    const contact = contacts.find(contact => contact.id === id);
 
     if (!contact) {
         return res.status(404).json({ message: 'Contact not found' });
@@ -30,63 +32,74 @@ app.get('/contacts/:id', (req, res) => {
     res.json(contact);
 });
 
+// Create a new contact
 app.post('/contacts', (req, res) => {
-    const result = db.prepare(
-        'INSERT INTO contacts (name, email, notes, follow_up_date) VALUES (?, ?, ?, ?)'
-    ).run(
-        req.body.name,
-        req.body.email,
-        req.body.notes || null,
-        req.body.follow_up_date || null
-    );
+    const contacts = db.getContacts();
 
-    const newContact = db.prepare(
-        'SELECT * FROM contacts WHERE id = ?'
-    ).get(result.lastInsertRowid);
+    const newContact = {
+        id: contacts.length > 0
+            ? Math.max(...contacts.map(contact => contact.id)) + 1
+            : 1,
+        name: req.body.name,
+        email: req.body.email,
+        notes: req.body.notes || null,
+        follow_up_date: req.body.follow_up_date || null
+    };
+
+    contacts.push(newContact);
+
+    db.saveContacts(contacts);
 
     res.status(201).json(newContact);
 });
 
+// Update a contact
 app.put('/contacts/:id', (req, res) => {
     const id = Number(req.params.id);
 
-    const result = db.prepare(
-        'UPDATE contacts SET name = ?, email = ?, notes = ?, follow_up_date = ? WHERE id = ?'
-    ).run(
-        req.body.name,
-        req.body.email,
-        req.body.notes || null,
-        req.body.follow_up_date || null,
-        id
-    );
+    const contacts = db.getContacts();
 
-    if (result.changes === 0) {
+    const index = contacts.findIndex(contact => contact.id === id);
+
+    if (index === -1) {
         return res.status(404).json({ message: 'Contact not found' });
     }
 
-    const updatedContact = db.prepare(
-        'SELECT * FROM contacts WHERE id = ?'
-    ).get(id);
+    contacts[index] = {
+        id: id,
+        name: req.body.name,
+        email: req.body.email,
+        notes: req.body.notes || null,
+        follow_up_date: req.body.follow_up_date || null
+    };
 
-    res.json(updatedContact);
+    db.saveContacts(contacts);
+
+    res.json(contacts[index]);
 });
 
+// Delete a contact
 app.delete('/contacts/:id', (req, res) => {
     const id = Number(req.params.id);
 
-    const result = db.prepare(
-        'DELETE FROM contacts WHERE id = ?'
-    ).run(id);
+    const contacts = db.getContacts();
 
-    if (result.changes === 0) {
+    const index = contacts.findIndex(contact => contact.id === id);
+
+    if (index === -1) {
         return res.status(404).json({ message: 'Contact not found' });
     }
 
+    contacts.splice(index, 1);
+
+    db.saveContacts(contacts);
+
     res.json({ message: 'Contact deleted successfully' });
 });
+
 // Homepage route
 app.get('/', (req, res) => {
-	res.send('Welcome to Personal CRM!');
+    res.send('Welcome to Personal CRM!');
 });
 
 app.listen(PORT, () => {
