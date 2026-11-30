@@ -19,7 +19,6 @@
   },
   "homepage": "https://github.com/sina-y-dev/personal-crm#readme",
   "dependencies": {
-    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0"
   }
 }
