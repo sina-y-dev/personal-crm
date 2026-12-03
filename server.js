@@ -25,6 +25,14 @@ app.use(session({
 
 app.use(express.static('public'));
 
+// Allowed relationship strength levels
+const relationshipLevels = [
+    'New connection',
+    'Acquaintance',
+    'Good connection',
+    'Close connection'
+];
+
 // Check whether an email address is valid
 function isValidEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -48,7 +56,7 @@ function validateContact(body) {
         return 'Invalid contact information';
     }
 
-    const { name, email, notes, follow_up_date } = body;
+    const { name, email, notes, follow_up_date, relationship_strength } = body;
 
     if (typeof name !== 'string' || !name.trim()) {
         return 'Name is required';
@@ -81,6 +89,11 @@ function validateContact(body) {
         (typeof follow_up_date !== 'string' ||
         !isValidDate(follow_up_date))) {
         return 'Follow-up date is invalid';
+    }
+
+    if (relationship_strength !== undefined &&
+        !relationshipLevels.includes(relationship_strength)) {
+        return 'Invalid relationship strength';
     }
 
     return null;
@@ -288,7 +301,9 @@ app.post('/contacts', (req, res) => {
         name: req.body.name.trim(),
         email: req.body.email.trim(),
         notes: req.body.notes || null,
-        follow_up_date: req.body.follow_up_date || null
+        follow_up_date: req.body.follow_up_date || null,
+        relationship_strength:
+            req.body.relationship_strength || 'Acquaintance'
     };
 
     contacts.push(newContact);
@@ -327,7 +342,11 @@ app.put('/contacts/:id', (req, res) => {
         name: req.body.name.trim(),
         email: req.body.email.trim(),
         notes: req.body.notes || null,
-        follow_up_date: req.body.follow_up_date || null
+        follow_up_date: req.body.follow_up_date || null,
+        relationship_strength:
+            req.body.relationship_strength === undefined
+                ? contacts[index].relationship_strength || 'Acquaintance'
+                : req.body.relationship_strength
     };
 
     db.saveContacts(contacts);

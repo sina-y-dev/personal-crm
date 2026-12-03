@@ -1,4 +1,5 @@
-<!DOCTYPE html> 
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -7,31 +8,66 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-	<h1>Personal CRM</h1>
-	<p>Manage your contacts and stay connected.</p>
 
+    <h1>Personal CRM</h1>
+    <p>Manage your contacts and stay connected.</p>
 
+    <section id="auth-section">
 
-<h2>Add a Contact</h2>
+        <h2>Register</h2>
 
-<form id="contact-form">
-    <input type="text" id="name" placeholder="Name" required>
+        <form id="register-form">
+            <input type="text" id="register-name" placeholder="Name" required>
+            <input type="email" id="register-email" placeholder="Email" required>
+            <input type="password" id="register-password" placeholder="Password (minimum 8 characters)" required>
+            <button type="submit">Register</button>
+        </form>
 
-    <input type="email" id="email" placeholder="Email" required>
+        <h2>Login</h2>
 
-    <textarea id="notes" placeholder="Notes"></textarea>
+        <form id="login-form">
+            <input type="email" id="login-email" placeholder="Email" required>
+            <input type="password" id="login-password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
 
-    <input type="date" id="follow_up_date">
+        <p id="auth-message"></p>
 
-    <button type="submit">Add Contact</button>
-</form>
+    </section>
 
-<h2>My Contacts</h2>
+    <section id="crm-section" hidden>
 
-<div id="contacts-list">
+        <button id="logout-button">Logout</button>
 
-</div>
+        <h2>Add a Contact</h2>
 
-<script src="script.js"></script>
+        <form id="contact-form">
+            <input type="text" id="name" placeholder="Name" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <textarea id="notes" placeholder="Notes"></textarea>
+            <input type="date" id="follow_up_date">
+
+            <label for="relationship_strength">
+                Relationship Strength
+            </label>
+
+            <select id="relationship_strength">
+                <option value="New connection">New connection</option>
+                <option value="Acquaintance" selected>Acquaintance</option>
+                <option value="Good connection">Good connection</option>
+                <option value="Close connection">Close connection</option>
+            </select>
+
+            <button type="submit">Add Contact</button>
+        </form>
+
+        <h2>My Contacts</h2>
+
+        <div id="contacts-list"></div>
+
+    </section>
+
+    <script src="script.js"></script>
+
 </body>
 </html>
